@@ -43,9 +43,9 @@ model Product {
   categoryId  String
   category    Category  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   price       Int? // whole rupees; null = "price on enquiry"
-  images      Json
-  sizes      Json
-  colors      Json
+  images      String[]
+  sizes       String[]
+  colors      String[]
   isAvailable Boolean   @default(true)
   isFeatured  Boolean   @default(false)
   createdAt   DateTime  @default(now())

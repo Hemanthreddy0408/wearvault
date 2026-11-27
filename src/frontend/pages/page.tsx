@@ -19,8 +19,12 @@ export default async function HomePage() {
   const heroA = featured[0] ?? latest[0];
   const heroB = featured[1] ?? featured[0] ?? latest[0];
   const tiles = [
-    ...categories.map((c) => ({ href: `/collections?category=${c.slug}`, name: c.name, image: c.products[0]?.images[0] })),
-    { href: "/new-arrivals", name: "New Arrivals", image: latest[0]?.images[0] },
+    ...categories.map((c) => ({
+      href: `/collections?category=${c.slug}`,
+      name: c.name,
+      image: c.products?.[0]?.images?.[0] ?? undefined,
+    })),
+    { href: "/new-arrivals", name: "New Arrivals", image: latest[0]?.images?.[0] },
   ];
 
   return (
