@@ -8,8 +8,8 @@ export interface DealerContact {
 
 /** Server-only: reads env. Never import from a client component. */
 export function getDealer(): DealerContact {
-  const email = process.env.DEALER_EMAIL || "pattemhemanth.04@gmail.com";
-  const phone = process.env.DEALER_PHONE || "+918074179519";
+  const email = process.env.DEALER_EMAIL || "wearvaultclothing@gmail.com";
+  const phone = process.env.DEALER_PHONE || "+918328541455";
   return { email, phone, phoneDisplay: formatIndianPhone(phone) };
 }
 
