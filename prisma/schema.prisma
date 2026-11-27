@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  CONVERTED
+  CLOSED
+}
+
+enum NotificationType {
+  EMAIL
+  SMS
+}
+
+// SENT = accepted by the provider (not a guarantee of handset/inbox delivery)
+enum DeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED // provider not configured
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  slug      String    @unique
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+  products  Product[]
+}
+
+model Product {
+  id          String    @id @default(cuid())
+  name        String
+  description String
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  price       Int? // whole rupees; null = "price on enquiry"
+  images      Json
+  sizes      Json
+  colors      Json
+  isAvailable Boolean   @default(true)
+  isFeatured  Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  enquiries   Enquiry[]
+
+  @@index([categoryId])
+  @@index([isAvailable, createdAt])
+  @@index([isFeatured])
+  @@index([name])
+}
+
+model Enquiry {
+  id             String            @id // human-readable, e.g. ENQ-20261127-K7M2P
+  customerName   String
+  customerMobile String // E.164, e.g. +919876543210
+  productId      String?
+  product        Product?          @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName    String // snapshot, survives product deletion
+  enquiryStatus  EnquiryStatus     @default(NEW)
+  consent        Boolean
+  createdAt      DateTime          @default(now())
+  notifications  NotificationLog[]
+
+  @@index([createdAt])
+  @@index([enquiryStatus])
+  @@index([customerMobile, productId, createdAt])
+}
+
+model NotificationLog {
+  id               String           @id @default(cuid())
+  enquiryId        String
+  enquiry          Enquiry          @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  notificationType NotificationType
+  recipient        String
+  deliveryStatus   DeliveryStatus   @default(PENDING)
+  providerResponse String?
+  attempts         Int              @default(0)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@unique([enquiryId, notificationType])
+  @@index([deliveryStatus])
+}
